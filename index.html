@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>ROBLOX TAMAGOTCHI — питомец</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0b2b1f 0%, #1a3a2a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Fredoka One', 'Segoe UI', 'Comic Neue', 'Poppins', system-ui, sans-serif;
+            padding: 20px;
+        }
+
+        /* РОБЛОКС-СТИЛЬ */
+        .roblox-card {
+            max-width: 500px;
+            width: 100%;
+            background: #2d3e4b;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            border: 1px solid #ffcd7e;
+            transition: transform 0.1s ease;
+        }
+
+        /* топ-бар как в Roblox */
+        .top-bar {
+            background: #1e2f3a;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 3px solid #ffb347;
+        }
+
+        .game-title {
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: #ffec80;
+            text-shadow: 3px 3px 0 #b45f1b;
+            letter-spacing: 1px;
+        }
+
+        .badge {
+            background: #000000aa;
+            backdrop-filter: blur(4px);
+            padding: 5px 12px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            color: #f9e0a0;
+            font-weight: bold;
+        }
+
+        /* зона питомца */
+        .pet-zone {
+            background: #3d5a68;
+            margin: 20px 20px 10px 20px;
+            border-radius: 48px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset 0 0 0 3px #ffdd99, inset 0 0 0 8px #2e4a56, 0 8px 14px rgba(0,0,0,0.3);
+        }
+
+        .pet-icon {
+            font-size: 110px;
+            filter: drop-shadow(6px 10px 0 #1f2f38);
+            transition: transform 0.15s ease;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .pet-icon:active {
+            transform: scale(0.94);
+        }
+
+        .mood-message {
+            background: #1e2e2ecc;
+            backdrop-filter: blur(12px);
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #fff3cf;
+            border: 1px solid #ffcd7e;
+        }
+
+        /* панель трёх статов */
+        .stats-grid {
+            background: #22323d;
+            margin: 8px 20px 20px 20px;
+            border-radius: 28px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: inset 0 1px 3px #5d7e8b, 0 6px 10px rgba(0,0,0,0.25);
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            width: 52px;
+            text-align: center;
+            background: #0f1f28;
+            border-radius: 60px;
+            padding: 6px;
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: #ffefbf;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .stat-value {
+            background: #000000aa;
+            padding: 2px 12px;
+            border-radius: 50px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .progress-bg {
+            background: #0e1c24;
+            border-radius: 20px;
+            height: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 4px black;
+        }
+
+        .progress-fill {
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.2s ease;
+        }
+
+        .stat-row[data-stat="hunger"] .progress-fill { background: #f9a26c; }
+        .stat-row[data-stat="energy"] .progress-fill { background: #6ec8ff; }
+        .stat-row[data-stat="fun"] .progress-fill { background: #ffe074; }
+
+        /* кнопки в стиле Roblox */
+        .actions-roblox {
+            display: flex;
+            gap: 15px;
+            margin: 0 20px 20px 20px;
+        }
+
+        .rbx-btn {
+            flex: 1;
+            background: #364f5e;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 5px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #ffeaac;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 0 #16232b;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+
+        .rbx-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #16232b;
+        }
+
+        .rbx-btn span:first-child {
+            font-size: 1.5rem;
+        }
+
+        .reset-section {
+            padding: 5px 20px 20px 20px;
+            text-align: center;
+        }
+
+        .reset-roblox {
+            background: #a5532b;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 0 #542a12;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+
+        .reset-roblox:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #542a12;
+        }
+
+        .death-banner {
+            background: #cf3a2e;
+            text-align: center;
+            padding: 12px;
+            margin: 5px 20px 18px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            color: #fff0b5;
+            display: none;
+        }
+
+        footer {
+            background: #1a2d36;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.7rem;
+            color: #bdcbd2;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        @keyframes wobble {
+            0% { transform: rotate(0deg);}
+            25% { transform: rotate(5deg);}
+            75% { transform: rotate(-5deg);}
+            100% { transform: rotate(0deg);}
+        }
+        .wobble-anim {
+            animation: wobble 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+<div class="roblox-card" id="robloxTamagotchi">
+    <div class="top-bar">
+        <div class="game-title">🐉 ТАМАГОЧИ • RBX</div>
+        <div class="badge">PROTOTYPE v.2</div>
+    </div>
+
+    <div class="pet-zone">
+        <div class="pet-icon" id="petAvatar">🐣</div>
+        <div class="mood-message" id="moodText">✨ любопытный ✨</div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-row" data-stat="hunger">
+            <div class="stat-icon">🍗</div>
+            <div class="stat-info">
+                <div class="stat-label"><span>Сытость</span><span class="stat-value" id="hungerValue">10</span></div>
+                <div class="progress-bg"><div class="progress-fill" id="hungerFill" style="width: 100%"></div></div>
+            </div>
+        </div>
+        <div class="stat-row" data-stat="energy">
+            <div class="stat-icon">😴</div>
+            <div class="stat-info">
+                <div class="stat-label"><span>Энергия (сон)</span><span class="stat-value" id="energyValue">10</span></div>
+                <div class="progress-bg"><div class="progress-fill" id="energyFill" style="width: 100%"></div></div>
+            </div>
+        </div>
+        <div class="stat-row" data-stat="fun">
+            <div class="stat-icon">🎈</div>
+            <div class="stat-info">
+                <div class="stat-label"><span>Досуг</span><span class="stat-value" id="funValue">10</span></div>
+                <div class="progress-bg"><div class="progress-fill" id="funFill" style="width: 100%"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions-roblox">
+        <button class="rbx-btn" id="feedBtn">
+            <span>🍎🍞</span> <span>Покормить</span>
+        </button>
+        <button class="rbx-btn" id="sleepBtn">
+            <span>🛌💤</span> <span>Спать</span>
+        </button>
+        <button class="rbx-btn" id="playBtn">
+            <span>🎮⚽</span> <span>Играть</span>
+        </button>
+    </div>
+
+    <div class="reset-section">
+        <button class="reset-roblox" id="resetBtn">🔄 ЗАВЕСТИ НОВОГО</button>
+    </div>
+
+    <div id="deathMessage" class="death-banner">💀 ПИТОМЕЦ НЕ ВЫЖИЛ... НАЧНИ ЗАНОВО 💀</div>
+    <footer>⭐ шкалы 0–10 · если любой параметр = 0 → смерть · настроение меняет вид питомца!</footer>
+</div>
+
+<script>
+    // ========== ROBLOX TAMAGOTCHI (браузерная версия) ==========
+    class RobloxTamagotchi {
+        constructor() {
+            // три главных показателя (0-10)
+            this.hunger = 10;
+            this.energy = 10;
+            this.fun = 10;
+            this.alive = true;
+            this.decayInterval = null;
+            this.intervalTime = 3500;
+
+            // DOM элементы
+            this.hungerSpan = document.getElementById('hungerValue');
+            this.energySpan = document.getElementById('energyValue');
+            this.funSpan = document.getElementById('funValue');
+            this.hungerFill = document.getElementById('hungerFill');
+            this.energyFill = document.getElementById('energyFill');
+            this.funFill = document.getElementById('funFill');
+            this.petAvatar = document.getElementById('petAvatar');
+            this.moodSpan = document.getElementById('moodText');
+            this.deathDiv = document.getElementById('deathMessage');
+
+            this.feedButton = document.getElementById('feedBtn');
+            this.sleepButton = document.getElementById('sleepBtn');
+            this.playButton = document.getElementById('playBtn');
+            this.resetButton = document.getElementById('resetBtn');
+
+            this.initEvents();
+            this.updateAllUI();
+            this.updateMoodAndFace();
+            this.startDecayLoop();
+        }
+
+        // расчёт скрытого настроения
+        computeMood() {
+            let avg = (this.hunger + this.energy + this.fun) / 3;
+            let penalty = 0;
+            if (this.hunger <= 2) penalty += 1.8;
+            if (this.energy <= 2) penalty += 1.8;
+            if (this.fun <= 2) penalty += 1.8;
+            let rawMood = Math.max(0, Math.min(10, avg - penalty));
+            return Math.floor(rawMood * 10) / 10;
+        }
+
+        updateMoodAndFace() {
+            if (!this.alive) {
+                this.petAvatar.innerHTML = '💀⚰️💀';
+                this.moodSpan.innerHTML = '🪦 питомец погиб...';
+                return;
+            }
+            const moodVal = this.computeMood();
+            let emoji = "";
+            let moodDescription = "";
+
+            if (moodVal >= 8.5) {
+                emoji = "🐉✨😻";
+                moodDescription = "💖 СЧАСТЛИВ! 💖";
+            } else if (moodVal >= 6.5) {
+                emoji = "🐣🎉";
+                moodDescription = "😄 Игривый";
+            } else if (moodVal >= 4) {
+                emoji = "🐥🍃";
+                moodDescription = "🙂 Обычный день";
+            } else if (moodVal >= 1.5) {
+                emoji = "🐧💧";
+                moodDescription = "😟 Грустновато";
+            } else {
+                emoji = "💢😭";
+                moodDescription = "💔 В отчаянии!";
+            }
+
+            if (this.hunger <= 2) emoji = "🍽️⚠️" + emoji;
+            if (this.energy <= 2) emoji = "😴❗" + emoji;
+            if (this.fun <= 2) emoji = "🎲💢" + emoji;
+
+            this.petAvatar.innerHTML = emoji;
+            this.moodSpan.innerHTML = `${moodDescription} (настроение: ${moodVal.toFixed(1)})`;
+        }
+
+        updateAllUI() {
+            this.hungerSpan.innerText = this.hunger.toFixed(1);
+            this.energySpan.innerText = this.energy.toFixed(1);
+            this.funSpan.innerText = this.fun.toFixed(1);
+
+            this.hungerFill.style.width = `${(this.hunger / 10) * 100}%`;
+            this.energyFill.style.width = `${(this.energy / 10) * 100}%`;
+            this.funFill.style.width = `${(this.fun / 10) * 100}%`;
+
+            if (this.hunger <= 2) this.hungerFill.style.backgroundColor = "#e67e22";
+            else this.hungerFill.style.backgroundColor = "";
+            if (this.energy <= 2) this.energyFill.style.backgroundColor = "#e67e22";
+            else this.energyFill.style.backgroundColor = "";
+            if (this.fun <= 2) this.funFill.style.backgroundColor = "#e67e22";
+            else this.funFill.style.backgroundColor = "";
+        }
+
+        checkDeath() {
+            if (!this.alive) return true;
+            if (this.hunger <= 0 || this.energy <= 0 || this.fun <= 0) {
+                this.alive = false;
+                if (this.decayInterval) {
+                    clearInterval(this.decayInterval);
+                    this.decayInterval = null;
+                }
+                this.updateAllUI();
+                this.updateMoodAndFace();
+                this.deathDiv.style.display = 'block';
+                this.feedButton.disabled = true;
+                this.sleepButton.disabled = true;
+                this.playButton.disabled = true;
+                return true;
+            }
+            return false;
+        }
+
+        decayStats() {
+            if (!this.alive) return;
+            this.hunger = Math.max(0, this.hunger - (0.55 + Math.random() * 1.0));
+            this.energy = Math.max(0, this.energy - (0.5 + Math.random() * 1.1));
+            this.fun = Math.max(0, this.fun - (0.6 + Math.random() * 1.0));
+            this.hunger = Math.round(this.hunger * 10) / 10;
+            this.energy = Math.round(this.energy * 10) / 10;
+            this.fun = Math.round(this.fun * 10) / 10;
+            if (this.checkDeath()) return;
+            this.updateAllUI();
+            this.updateMoodAndFace();
+        }
+
+        feed() {
+            if (!this.alive) return;
+            let gain = 2.2 + Math.random() * 2.8;
+            this.hunger = Math.min(10, this.hunger + gain);
+            this.hunger = Math.round(this.hunger * 10) / 10;
+            let energyCost = 0.4 + Math.random() * 0.9;
+            this.energy = Math.max(0, this.energy - energyCost);
+            this.energy = Math.round(this.energy * 10) / 10;
+            if (this.hunger < 3) {
+                this.fun = Math.min(10, this.fun + 0.7);
+                this.fun = Math.round(this.fun * 10) / 10;
+            }
+            this.animateFlash('hungerFill');
+            if (this.checkDeath()) return;
+            this.updateAllUI();
+            this.updateMoodAndFace();
+        }
+
+        sleep() {
+            if (!this.alive) return;
+            let energyUp = 2.5 + Math.random() * 2.8;
+            this.energy = Math.min(10, this.energy + energyUp);
+            this.energy = Math.round(this.energy * 10) / 10;
+            let hungerCost = 0.5 + Math.random() * 1.0;
+            this.hunger = Math.max(0, this.hunger - hungerCost);
+            this.hunger = Math.round(this.hunger * 10) / 10;
+            let funCost = 0.3 + Math.random() * 0.9;
+            this.fun = Math.max(0, this.fun - funCost);
+            this.fun = Math.round(this.fun * 10) / 10;
+            this.animateFlash('energyFill');
+            if (this.checkDeath()) return;
+            this.updateAllUI();
+            this.updateMoodAndFace();
+        }
+
+        play() {
+            if (!this.alive) return;
+            let funUp = 2.3 + Math.random() * 2.7;
+            this.fun = Math.min(10, this.fun + funUp);
+            this.fun = Math.round(this.fun * 10) / 10;
+            let energySpend = 1.0 + Math.random() * 1.6;
+            this.energy = Math.max(0, this.energy - energySpend);
+            this.energy = Math.round(this.energy * 10) / 10;
+            let hungerUp = 0.7 + Math.random() * 1.3;
+            this.hunger = Math.max(0, Math.min(10, this.hunger + hungerUp));
+            this.hunger = Math.round(this.hunger * 10) / 10;
+            this.animateFlash('funFill');
+            if (this.checkDeath()) return;
+            this.updateAllUI();
+            this.updateMoodAndFace();
+        }
+
+        animateFlash(elementId) {
+            const elem = document.getElementById(elementId);
+            if (!elem) return;
+            const originalBg = elem.style.backgroundColor;
+            elem.style.backgroundColor = "#ffffffcc";
+            setTimeout(() => {
+                if (elem) elem.style.backgroundColor = originalBg;
+            }, 150);
+            this.petAvatar.classList.add('wobble-anim');
+            setTimeout(() => this.petAvatar.classList.remove('wobble-anim'), 220);
+        }
+
+        resetGame() {
+            this.hunger = 10;
+            this.energy = 10;
+            this.fun = 10;
+            this.alive = true;
+            this.deathDiv.style.display = 'none';
+            this.feedButton.disabled = false;
+            this.sleepButton.disabled = false;
+            this.playButton.disabled = false;
+
+            if (this.decayInterval) {
+                clearInterval(this.decayInterval);
+                this.decayInterval = null;
+            }
+            this.startDecayLoop();
+            this.updateAllUI();
+            this.updateMoodAndFace();
+        }
+
+        startDecayLoop() {
+            if (this.decayInterval) clearInterval(this.decayInterval);
+            this.decayInterval = setInterval(() => {
+                if (this.alive) {
+                    this.decayStats();
+                }
+            }, this.intervalTime);
+        }
+
+        initEvents() {
+            this.feedButton.onclick = () => this.feed();
+            this.sleepButton.onclick = () => this.sleep();
+            this.playButton.onclick = () => this.play();
+            this.resetButton.onclick = () => this.resetGame();
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        window.game = new RobloxTamagotchi();
+    });
+</script>
+</body>
+</html>
